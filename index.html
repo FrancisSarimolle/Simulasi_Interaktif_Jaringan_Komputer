@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruang Kendali Jaringan — Simulasi Praktikum JK1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0f1c;
+    --bg-panel: #111a2e;
+    --bg-panel-2: #16223a;
+    --bg-panel-3: #1c2b47;
+    --line: #253355;
+    --line-soft: #1c2843;
+    --text: #e8edf9;
+    --text-dim: #96a3c4;
+    --text-faint: #5d6a8c;
+    --signal: #2dd4bf;
+    --signal-dim: #1a5c54;
+    --amber: #f5a623;
+    --rose: #fb7185;
+    --violet: #a78bfa;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #12213f 0%, transparent 60%),
+      radial-gradient(1000px 700px at 110% 10%, #0f2a2a 0%, transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{max-width:1180px;margin:0 auto;padding:0 20px 80px;}
+
+  /* ---------- topbar ---------- */
+  .topbar{
+    padding:34px 0 22px;
+    display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:flex-end;
+    border-bottom:1px solid var(--line-soft);
+  }
+  .brand-eyebrow{
+    font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--signal);margin:0 0 10px;display:flex;align-items:center;gap:8px;
+  }
+  .brand-eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--signal);box-shadow:0 0 0 3px rgba(45,212,191,.18);animation:pulse 2.2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+  h1.title{
+    font-family:var(--font-display);font-weight:700;font-size:clamp(26px,4vw,38px);
+    margin:0 0 6px;letter-spacing:-.01em;
+  }
+  .subtitle{color:var(--text-dim);margin:0;max-width:620px;font-size:15px;}
+  .meta-badges{display:flex;gap:10px;flex-wrap:wrap;}
+  .badge{
+    font-family:var(--font-mono);font-size:12px;color:var(--text-dim);
+    border:1px solid var(--line);background:var(--bg-panel);
+    padding:8px 12px;border-radius:8px;display:flex;align-items:center;gap:7px;white-space:nowrap;
+  }
+  .badge b{color:var(--text);font-weight:600;}
+
+  /* ---------- tabs ---------- */
+  .tabs{
+    display:flex;gap:6px;flex-wrap:wrap;margin:26px 0 28px;
+    border-bottom:1px solid var(--line-soft);padding-bottom:0;
+  }
+  .tab-btn{
+    font-family:var(--font-display);font-weight:600;font-size:14.5px;
+    background:transparent;border:none;color:var(--text-faint);cursor:pointer;
+    padding:12px 16px;border-radius:8px 8px 0 0;position:relative;
+    transition:color .15s ease;
+  }
+  .tab-btn .n{font-family:var(--font-mono);font-size:11px;color:inherit;opacity:.7;margin-right:8px;}
+  .tab-btn:hover{color:var(--text);}
+  .tab-btn.active{color:var(--signal);}
+  .tab-btn.active::after{
+    content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:var(--signal);
+    box-shadow:0 0 8px rgba(45,212,191,.7);
+  }
+
+  .tab-panel{display:none;animation:fade .25s ease;}
+  .tab-panel.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+  section.block{margin-bottom:34px;}
+  h2.block-title{
+    font-family:var(--font-display);font-size:21px;margin:0 0 4px;font-weight:700;
+    display:flex;align-items:center;gap:10px;
+  }
+  h2.block-title .idx{font-family:var(--font-mono);color:var(--signal);font-size:14px;}
+  p.block-desc{color:var(--text-dim);margin:0 0 18px;max-width:760px;font-size:14.5px;}
+
+  .panel{
+    background:var(--bg-panel);border:1px solid var(--line);border-radius:14px;padding:22px;
+  }
+  .panel + .panel{margin-top:16px;}
+  .grid-2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  @media(max-width:860px){.grid-2{grid-template-columns:1fr;}.grid-3{grid-template-columns:1fr;}}
+
+  /* buttons */
+  .btn{
+    font-family:var(--font-body);font-weight:600;font-size:13.5px;cursor:pointer;
+    border-radius:8px;border:1px solid var(--line);background:var(--bg-panel-2);color:var(--text);
+    padding:9px 14px;transition:all .15s ease;
+  }
+  .btn:hover{border-color:var(--signal);color:var(--signal);}
+  .btn.primary{background:var(--signal);border-color:var(--signal);color:#05201c;}
+  .btn.primary:hover{filter:brightness(1.08);color:#05201c;}
+  .btn.ghost{background:transparent;}
+  .btn:disabled{opacity:.35;cursor:not-allowed;}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+
+  select, input[type=text]{
+    font-family:var(--font-body);font-size:13.5px;background:var(--bg-panel-3);color:var(--text);
+    border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;
+  }
+  label.field-label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-faint);font-family:var(--font-mono);display:block;margin-bottom:6px;}
+
+  /* topology */
+  .topo-controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+  .topo-chip{
+    font-family:var(--font-mono);font-size:12.5px;padding:8px 13px;border-radius:20px;
+    border:1px solid var(--line);background:var(--bg-panel-2);color:var(--text-dim);cursor:pointer;
+  }
+  .topo-chip.active{border-color:var(--signal);color:var(--signal);background:rgba(45,212,191,.08);}
+  svg.topo-svg{width:100%;height:auto;display:block;background:radial-gradient(circle at 50% 30%, #0d1830 0%, #0a1120 75%);border-radius:12px;border:1px solid var(--line-soft);}
+  .node-circle{cursor:pointer;transition:all .2s ease;}
+  .node-label{font-family:var(--font-mono);font-size:13px;fill:var(--text);pointer-events:none;font-weight:700;}
+  .edge-line{cursor:pointer;transition:all .2s ease;}
+  .status-line{font-family:var(--font-mono);font-size:12px;fill:var(--text-faint);}
+
+  .metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;}
+  @media(max-width:700px){.metrics-row{grid-template-columns:repeat(2,1fr);}}
+  .metric-card{background:var(--bg-panel-2);border:1px solid var(--line-soft);border-radius:10px;padding:12px 14px;}
+  .metric-card .k{font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-faint);}
+  .metric-card .v{font-family:var(--font-display);font-size:17px;font-weight:700;margin-top:4px;}
+  .metric-card .v.ok{color:var(--signal);}
+  .metric-card .v.warn{color:var(--amber);}
+  .metric-card .v.bad{color:var(--rose);}
+
+  .status-banner{
+    margin-top:14px;padding:14px 16px;border-radius:10px;border:1px solid var(--line-soft);
+    background:var(--bg-panel-2);font-size:13.5px;display:flex;gap:10px;align-items:flex-start;
+  }
+  .status-banner.down{border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.07);}
+  .status-banner.warn{border-color:rgba(245,166,35,.4);background:rgba(245,166,35,.07);}
+  .status-banner .ic{font-family:var(--font-mono);font-weight:700;}
+
+  .hint-box{
+    font-size:13px;color:var(--text-dim);background:var(--bg-panel-2);border:1px dashed var(--line);
+    border-radius:10px;padding:12px 14px;margin-top:14px;
+  }
+  .hint-box b{color:var(--text);}
+
+  /* media transmisi */
+  .scenario-card{background:var(--bg-panel-2);border:1px solid var(--line-soft);border-radius:12px;padding:18px;margin-bottom:14px;}
+  .scenario-card h3{font-family:var(--font-display);font-size:16px;margin:0 0 6px;}
+  .scenario-card .req{font-size:13px;color:var(--text-dim);margin-bottom:12px;}
+  .scenario-card .req span{color:var(--text);font-weight:600;}
+  .verdict{margin-top:12px;padding:12px 14px;border-radius:10px;font-size:13.5px;border:1px solid var(--line-soft);}
+  .verdict.tier-4{border-color:rgba(45,212,191,.45);background:rgba(45,212,191,.08);}
+  .verdict.tier-3{border-color:rgba(167,139,250,.4);background:rgba(167,139,250,.07);}
+  .verdict.tier-2{border-color:rgba(245,166,35,.4);background:rgba(245,166,35,.07);}
+  .verdict.tier-1{border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.07);}
+  .verdict .tier-label{font-family:var(--font-mono);font-weight:700;text-transform:uppercase;font-size:11.5px;letter-spacing:.05em;margin-bottom:6px;display:block;}
+  .verdict ul{margin:6px 0 0;padding-left:18px;}
+  .verdict li{margin-bottom:3px;}
+
+  .spec-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px;}
+  .spec-table th, .spec-table td{padding:10px 10px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:top;}
+  .spec-table th{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-faint);font-weight:600;}
+  .spec-table tr:hover td{background:rgba(255,255,255,.02);}
+  .bar-wrap{display:flex;align-items:center;gap:6px;}
+  .bar-track{flex:1;height:6px;background:var(--bg-panel-3);border-radius:4px;overflow:hidden;min-width:50px;}
+  .bar-fill{height:100%;background:var(--signal);border-radius:4px;}
+  .tag-pill{display:inline-block;font-family:var(--font-mono);font-size:10.5px;padding:2px 8px;border-radius:20px;background:var(--bg-panel-3);color:var(--text-dim);margin-right:4px;}
+
+  /* OSI */
+  .osi-stack{display:flex;flex-direction:column;gap:6px;}
+  .osi-layer{
+    border:1px solid var(--line-soft);border-radius:10px;background:var(--bg-panel-2);
+    padding:13px 16px;cursor:pointer;transition:all .15s ease;
+  }
+  .osi-layer:hover{border-color:var(--signal);}
+  .osi-layer.open{background:var(--bg-panel-3);border-color:var(--signal);}
+  .osi-head{display:flex;align-items:center;gap:12px;}
+  .osi-num{
+    font-family:var(--font-mono);font-weight:700;font-size:13px;width:26px;height:26px;border-radius:7px;
+    display:flex;align-items:center;justify-content:center;background:var(--bg-panel-3);color:var(--signal);flex-shrink:0;
+  }
+  .osi-name{font-family:var(--font-display);font-weight:700;font-size:15px;flex:1;}
+  .osi-pdu{font-family:var(--font-mono);font-size:11px;color:var(--text-faint);}
+  .osi-body{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--line-soft);font-size:13.5px;color:var(--text-dim);}
+  .osi-layer.open .osi-body{display:block;}
+  .osi-body .row{margin-bottom:8px;}
+  .osi-body b{color:var(--text);}
+
+  /* journey */
+  .journey-wrap{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:10px;}
+  @media(max-width:760px){.journey-wrap{grid-template-columns:1fr;}}
+  .journey-col h4{font-family:var(--font-mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-faint);margin:0 0 10px;}
+  .jstack{display:flex;flex-direction:column-reverse;gap:4px;}
+  .jlayer{
+    border:1px solid var(--line-soft);border-radius:8px;padding:8px 12px;font-family:var(--font-mono);font-size:12px;
+    color:var(--text-faint);background:var(--bg-panel-2);transition:all .2s ease;
+  }
+  .jlayer.active{border-color:var(--signal);color:var(--signal);background:rgba(45,212,191,.09);transform:scale(1.02);}
+  .jlayer.done{color:var(--text-dim);border-color:var(--line);}
+  .journey-narration{
+    margin-top:16px;padding:14px 16px;border-radius:10px;background:var(--bg-panel-2);border:1px solid var(--line-soft);
+    font-size:13.5px;min-height:56px;
+  }
+  .journey-step-counter{font-family:var(--font-mono);font-size:11.5px;color:var(--text-faint);margin-top:10px;}
+
+  /* quiz */
+  .quiz-card{background:var(--bg-panel-2);border:1px solid var(--line-soft);border-radius:12px;padding:16px 18px;margin-bottom:12px;}
+  .quiz-q{font-size:14px;margin-bottom:12px;}
+  .quiz-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;}
+  .quiz-opt{
+    font-family:var(--font-mono);font-size:12px;padding:8px 10px;border-radius:7px;border:1px solid var(--line);
+    background:var(--bg-panel-3);color:var(--text-dim);cursor:pointer;text-align:left;
+  }
+  .quiz-opt:hover{border-color:var(--signal);}
+  .quiz-opt.correct{border-color:var(--signal);background:rgba(45,212,191,.12);color:var(--signal);}
+  .quiz-opt.wrong{border-color:var(--rose);background:rgba(251,113,133,.1);color:var(--rose);}
+  .quiz-opt:disabled{cursor:default;}
+  .quiz-feedback{margin-top:10px;font-size:13px;color:var(--text-dim);display:none;}
+  .quiz-feedback.show{display:block;}
+  .score-badge{font-family:var(--font-mono);font-size:13px;color:var(--signal);}
+
+  /* cases */
+  .case-card{background:var(--bg-panel-2);border:1px solid var(--line-soft);border-radius:12px;padding:20px;margin-bottom:16px;}
+  .case-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;}
+  .case-head h3{font-family:var(--font-display);font-size:16.5px;margin:0;}
+  .case-num{font-family:var(--font-mono);font-size:11px;color:var(--signal);text-transform:uppercase;letter-spacing:.06em;}
+  .case-desc{font-size:13.5px;color:var(--text-dim);margin-bottom:12px;}
+  .case-questions{font-size:13.5px;color:var(--text-dim);}
+  .case-questions li{margin-bottom:6px;}
+  .case-check{display:flex;align-items:center;gap:8px;margin-top:14px;font-family:var(--font-mono);font-size:12px;color:var(--text-faint);}
+  .case-check input{accent-color:var(--signal);width:16px;height:16px;}
+  .case-check.checked{color:var(--signal);}
+  .case-tools{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+
+  .progress-wrap{display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:12px;color:var(--text-faint);margin-bottom:18px;}
+  .progress-track{flex:1;height:6px;background:var(--bg-panel-2);border-radius:4px;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--signal);border-radius:4px;transition:width .3s ease;width:0%;}
+
+  ol.agenda{padding-left:20px;font-size:14px;color:var(--text-dim);}
+  ol.agenda li{margin-bottom:10px;}
+  ol.agenda b{color:var(--text);}
+  .agenda-time{font-family:var(--font-mono);font-size:11.5px;color:var(--signal);}
+
+  footer.app-footer{margin-top:50px;padding-top:20px;border-top:1px solid var(--line-soft);color:var(--text-faint);font-size:12px;font-family:var(--font-mono);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div>
+      <p class="brand-eyebrow"><span class="dot"></span> LABORATORIUM KOMPUTER · PRAKTIKUM JARINGAN</p>
+      <h1 class="title">Ruang Kendali Jaringan</h1>
+      <p class="subtitle">Simulasi interaktif Topologi Jaringan, Media Transmisi, dan Model OSI — tanpa perangkat keras fisik. Uji, rusak, dan analisis jaringan secara langsung di layar sebelum menjawab LKS-mu.</p>
+    </div>
+    <div class="meta-badges">
+      <span class="badge">⏱ <b>135 menit</b> · 3 JP</span>
+      <span class="badge">📶 <b>4</b> modul simulasi</span>
+      <span class="badge">🎯 <b>4</b> studi kasus</span>
+    </div>
+  </div>
+
+  <nav class="tabs" id="tabNav">
+    <button class="tab-btn active" data-tab="panduan"><span class="n">00</span>Panduan</button>
+    <button class="tab-btn" data-tab="topologi"><span class="n">01</span>Simulator Topologi</button>
+    <button class="tab-btn" data-tab="media"><span class="n">02</span>Media Transmisi</button>
+    <button class="tab-btn" data-tab="osi"><span class="n">03</span>Model OSI</button>
+    <button class="tab-btn" data-tab="kasus"><span class="n">04</span>Studi Kasus</button>
+  </nav>
+
+  <!-- ============ TAB 00 : PANDUAN ============ -->
+  <div class="tab-panel active" id="panel-panduan">
+    <section class="block">
+      <h2 class="block-title"><span class="idx">00</span>Sebelum mulai</h2>
+      <p class="block-desc">Ruang Kendali Jaringan ini menggantikan perangkat fisik (kabel, hub, router) yang tidak tersedia di lab. Kamu akan menguji sendiri sifat setiap topologi dan media transmisi dengan cara "merusaknya" secara virtual, lalu menuliskan hasil analisismu di LKS.</p>
+      <div class="panel grid-2">
+        <div>
+          <h3 style="font-family:var(--font-display);font-size:15px;margin-top:0;">Alur 135 menit yang disarankan</h3>
+          <ol class="agenda">
+            <li><span class="agenda-time">00:00–00:15</span><br><b>Pembukaan & Observasi</b> — isi Bagian A LKS (observasi perangkat di sekitarmu), diskusi hipotesis awal.</li>
+            <li><span class="agenda-time">00:15–00:45</span><br><b>Eksplorasi Modul 01 — Simulator Topologi</b> — coba 4 jenis topologi, rusak node/kabel, catat dampaknya.</li>
+            <li><span class="agenda-time">00:45–01:05</span><br><b>Eksplorasi Modul 02 — Media Transmisi</b> — uji kecocokan media untuk skenario LAN/MAN/WAN.</li>
+            <li><span class="agenda-time">01:05–01:30</span><br><b>Eksplorasi Modul 03 — Model OSI</b> — ikuti animasi perjalanan data & kerjakan kuis troubleshooting.</li>
+            <li><span class="agenda-time">01:30–02:05</span><br><b>Modul 04 — Studi Kasus & Tantangan</b> — kerjakan 4 studi kasus terintegrasi, isi Bagian B & C LKS.</li>
+            <li><span class="agenda-time">02:05–02:15</span><br><b>Refleksi & Penutup</b> — presentasi singkat 1–2 kelompok, kesimpulan bersama.</li>
+          </ol>
+        </div>
+        <div>
+          <h3 style="font-family:var(--font-display);font-size:15px;margin-top:0;">Cara pakai simulator ini</h3>
+          <div class="hint-box">🖱️ <b>Klik node atau kabel</b> pada simulator topologi untuk mensimulasikan kerusakan/kegagalan — amati status jaringan berubah.</div>
+          <div class="hint-box" style="margin-top:10px;">🧭 <b>Pilih skenario</b> di modul Media Transmisi untuk melihat tingkat kecocokan setiap media transmisi secara otomatis.</div>
+          <div class="hint-box" style="margin-top:10px;">📦 <b>Tekan "Selanjutnya"</b> pada Perjalanan Data OSI untuk melihat proses enkapsulasi & dekapsulasi selangkah demi selangkah.</div>
+          <div class="hint-box" style="margin-top:10px;">✅ Semua progres kuis/checklist di halaman ini bersifat sementara (tidak tersimpan otomatis) — catat hasil analisismu langsung di LKS.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ TAB 01 : TOPOLOGI ============ -->
+  <div class="tab-panel" id="panel-topologi">
+    <section class="block">
+      <h2 class="block-title"><span class="idx">01</span>Simulator Topologi Jaringan</h2>
+      <p class="block-desc">Pilih jenis topologi, lalu klik sebuah <b>node</b> (perangkat) atau <b>kabel</b> untuk mensimulasikan kegagalan. Amati bagaimana status konektivitas berubah — inilah dasar untuk memutuskan topologi mana yang cocok untuk sebuah situasi.</p>
+
+      <div class="panel">
+        <div class="topo-controls" id="topoControls"></div>
+        <svg class="topo-svg" id="topoSvg" viewBox="0 0 640 380"></svg>
+        <div class="btn-row" style="margin-top:12px;">
+          <button class="btn" id="topoReset">↺ Reset simulasi</button>
+          <span style="font-size:12.5px;color:var(--text-faint);">Klik langsung pada node (lingkaran) atau kabel (garis) di atas.</span>
+        </div>
+
+        <div class="metrics-row" id="topoMetrics"></div>
+        <div class="status-banner" id="topoStatus"></div>
+        <div class="hint-box" id="topoExplain"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ TAB 02 : MEDIA TRANSMISI ============ -->
+  <div class="tab-panel" id="panel-media">
+    <section class="block">
+      <h2 class="block-title"><span class="idx">02</span>Laboratorium Media Transmisi</h2>
+      <p class="block-desc">Setiap skenario di bawah punya kebutuhan jarak, kecepatan, budget, dan risiko interferensi yang berbeda. Pilih media transmisi pada tiap skenario dan lihat analisis kecocokannya secara otomatis.</p>
+      <div id="scenarioList"></div>
+    </section>
+
+    <section class="block">
+      <h2 class="block-title"><span class="idx">02b</span>Tabel Referensi Spesifikasi Media</h2>
+      <p class="block-desc">Gunakan tabel ini sebagai referensi cepat saat menganalisis skenario di atas atau studi kasus.</p>
+      <div class="panel">
+        <table class="spec-table" id="specTable"></table>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ TAB 03 : OSI ============ -->
+  <div class="tab-panel" id="panel-osi">
+    <section class="block">
+      <h2 class="block-title"><span class="idx">03</span>Eksplorasi Lapisan Model OSI</h2>
+      <p class="block-desc">Klik setiap lapisan untuk melihat fungsi, contoh protokol, dan perangkat yang bekerja di sana.</p>
+      <div class="panel">
+        <div class="osi-stack" id="osiStack"></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 class="block-title"><span class="idx">03b</span>Animasi Perjalanan Data</h2>
+      <p class="block-desc">Ikuti bagaimana satu pesan dari Komputer A dienkapsulasi lapis demi lapis, dikirim melalui media, lalu didekapsulasi di Komputer B.</p>
+      <div class="panel">
+        <div class="journey-wrap">
+          <div class="journey-col">
+            <h4>Pengirim (Komputer A)</h4>
+            <div class="jstack" id="jstackSend"></div>
+          </div>
+          <div class="journey-col">
+            <h4>Penerima (Komputer B)</h4>
+            <div class="jstack" id="jstackRecv"></div>
+          </div>
+        </div>
+        <div class="journey-narration" id="journeyNarration"></div>
+        <div class="btn-row" style="margin-top:12px;">
+          <button class="btn" id="journeyPrev">◀ Sebelumnya</button>
+          <button class="btn primary" id="journeyNext">Selanjutnya ▶</button>
+          <button class="btn ghost" id="journeyReset">↺ Ulangi</button>
+          <span class="journey-step-counter" id="journeyCounter"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 class="block-title"><span class="idx">03c</span>Kuis Troubleshooting: Lapisan Mana yang Bermasalah?</h2>
+      <p class="block-desc">Baca gejala masalah jaringan berikut, lalu tentukan lapisan OSI mana yang paling mungkin menjadi sumber masalah.</p>
+      <div class="btn-row" style="margin-bottom:14px;">
+        <span class="score-badge" id="quizScore">Skor: 0/7</span>
+        <button class="btn ghost" id="quizReset">↺ Ulangi kuis</button>
+      </div>
+      <div id="quizList"></div>
+    </section>
+  </div>
+
+  <!-- ============ TAB 04 : KASUS ============ -->
+  <div class="tab-panel" id="panel-kasus">
+    <section class="block">
+      <h2 class="block-title"><span class="idx">04</span>Studi Kasus & Tantangan Terintegrasi</h2>
+      <p class="block-desc">Empat kasus berikut menuntutmu menggabungkan pemahaman topologi, media transmisi, dan model OSI. Gunakan modul 01–03 sebagai alat bantu analisis, lalu tuliskan jawaban lengkap besertaalasannya di LKS Bagian B & C.</p>
+      <div class="progress-wrap">
+        <span id="progressLabel">0/4 kasus ditandai selesai dianalisis</span>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+      <div id="caseList"></div>
+    </section>
+  </div>
+
+  <footer class="app-footer">
+    <span>Ruang Kendali Jaringan · Materi: Topologi Jaringan, Media Transmisi & Model OSI · Kelas XI</span>
+    <span>Simulasi ini adalah alat bantu belajar — jawaban akhir tetap ditulis &amp; dijelaskan olehmu di LKS.</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* =========================================================
+     TAB NAVIGATION
+  ========================================================= */
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  tabBtns.forEach(btn=>{
+    btn.addEventListener('click', ()=>switchTab(btn.dataset.tab));
+  });
+  function switchTab(tab){
+    tabBtns.forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('panel-'+tab).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  /* =========================================================
+     MODULE 01 — TOPOLOGY SIMULATOR
+  ========================================================= */
+  const NODES = ['A','B','C','D','E'];
+  const TOPOS = [
+    {id:'bus', label:'Bus'},
+    {id:'star', label:'Star'},
+    {id:'ring', label:'Ring'},
+    {id:'mesh', label:'Mesh'},
+  ];
+  let currentTopo = 'bus';
+  let failedNodes = new Set();
+  let failedEdges = new Set();
+
+  function edgesFor(topo){
+    const e = [];
+    if(topo==='bus'){
+      for(let i=0;i<NODES.length-1;i++) e.push({id:'seg'+i, a:NODES[i], b:NODES[i+1]});
+    } else if(topo==='star'){
+      NODES.forEach((n,i)=> e.push({id:'link'+i, a:'HUB', b:n}));
+    } else if(topo==='ring'){
+      for(let i=0;i<NODES.length;i++){
+        e.push({id:'ring'+i, a:NODES[i], b:NODES[(i+1)%NODES.length]});
+      }
+    } else if(topo==='mesh'){
+      for(let i=0;i<NODES.length;i++){
+        for(let j=i+1;j<NODES.length;j++){
+          e.push({id:'m'+i+'_'+j, a:NODES[i], b:NODES[j]});
+        }
+      }
+    }
+    return e;
+  }
+
+  function allNodesFor(topo){
+    return topo==='star' ? [...NODES,'HUB'] : [...NODES];
+  }
+
+  function reachability(topo){
+    const nodesAll = allNodesFor(topo);
+    const edges = edgesFor(topo);
+    const adj = {};
+    nodesAll.forEach(n=>adj[n]=[]);
+    edges.forEach(e=>{
+      if(failedEdges.has(e.id)) return;
+      if(failedNodes.has(e.a) || failedNodes.has(e.b)) return;
+      adj[e.a].push(e.b); adj[e.b].push(e.a);
+    });
+    const visited = new Set();
+    const comps = [];
+    nodesAll.forEach(n=>{
+      if(failedNodes.has(n) || visited.has(n)) return;
+      const stack=[n]; visited.add(n); const comp=[n];
+      while(stack.length){
+        const cur = stack.pop();
+        adj[cur].forEach(nb=>{ if(!visited.has(nb)){visited.add(nb); stack.push(nb); comp.push(nb);} });
+      }
+      comps.push(comp);
+    });
+    return comps;
+  }
+
+  function nodePositions(topo){
+    const pos = {};
+    const cx=320, cy=195, r=145;
+    if(topo==='bus'){
+      const xs=[75,197,320,443,565];
+      NODES.forEach((n,i)=>{ pos[n]={x:xs[i], y:95}; });
+    } else if(topo==='star'){
+      pos['HUB']={x:cx, y:cy};
+      NODES.forEach((n,i)=>{
+        const ang = (-90 + i*72) * Math.PI/180;
+        pos[n]={x:cx+r*Math.cos(ang), y:cy+r*Math.sin(ang)};
+      });
+    } else {
+      NODES.forEach((n,i)=>{
+        const ang = (-90 + i*72) * Math.PI/180;
+        pos[n]={x:cx+r*Math.cos(ang), y:cy+r*Math.sin(ang)};
+      });
+    }
+    return pos;
+  }
+
+  const TOPO_INFO = {
+    bus:{
+      kabel:'4 segmen kabel utama',
+      spof:'Sebagian (tergantung lokasi putus)',
+      spofLevel:'warn',
+      redundansi:'Tidak ada',
+      skalabilitas:'Mudah',
+      desc:'Semua perangkat berbagi satu kabel utama (backbone). Murah dan sederhana, tapi jika backbone putus di suatu titik, jaringan terpecah menjadi dua kelompok terpisah.'
+    },
+    star:{
+      kabel:'5 kabel (ke hub/switch)',
+      spof:'Ya — pada perangkat pusat (hub/switch)',
+      spofLevel:'bad',
+      redundansi:'Tidak ada di pusat',
+      skalabilitas:'Mudah',
+      desc:'Setiap perangkat terhubung langsung ke satu titik pusat. Jika satu kabel putus, hanya perangkat itu yang terdampak — tapi jika hub/switch mati, seluruh jaringan lumpuh.'
+    },
+    ring:{
+      kabel:'5 kabel (lingkaran tertutup)',
+      spof:'Ya — di mana pun titik putus berada',
+      spofLevel:'bad',
+      redundansi:'Tidak ada (ring tunggal)',
+      skalabilitas:'Sedang',
+      desc:'Perangkat terhubung membentuk lingkaran, data mengalir satu arah secara bergilir. Karena sinyal harus menyelesaikan putaran penuh, satu titik putus di mana pun dapat menghentikan seluruh aliran data — meskipun secara fisik perangkat lain masih "tersambung".'
+    },
+    mesh:{
+      kabel:'10 kabel (setiap perangkat ke semua perangkat lain)',
+      spof:'Tidak ada',
+      spofLevel:'ok',
+      redundansi:'Sangat tinggi',
+      skalabilitas:'Sulit & mahal',
+      desc:'Setiap perangkat terhubung langsung ke semua perangkat lain. Sangat andal karena ada banyak jalur cadangan, tapi jumlah kabel yang dibutuhkan tumbuh sangat cepat seiring bertambahnya perangkat.'
+    }
+  };
+
+  function renderTopoControls(){
+    const wrap = document.getElementById('topoControls');
+    wrap.innerHTML = '';
+    TOPOS.forEach(t=>{
+      const chip = document.createElement('button');
+      chip.className = 'topo-chip' + (t.id===currentTopo ? ' active' : '');
+      chip.textContent = 'Topologi ' + t.label;
+      chip.addEventListener('click', ()=>{
+        currentTopo = t.id; failedNodes = new Set(); failedEdges = new Set();
+        renderTopoControls(); renderTopoSvg(); renderTopoMetrics();
+      });
+      wrap.appendChild(chip);
+    });
+  }
+
+  function renderTopoSvg(){
+    const svg = document.getElementById('topoSvg');
+    svg.innerHTML = '';
+    const topo = currentTopo;
+    const pos = nodePositions(topo);
+    const edges = edgesFor(topo);
+    const nodesAll = allNodesFor(topo);
+    const comps = reachability(topo);
+    const ringDown = (topo==='ring' && (failedNodes.size>0 || failedEdges.size>0));
+
+    function compIndexOf(n){
+      for(let i=0;i<comps.length;i++) if(comps[i].includes(n)) return i;
+      return -1;
+    }
+
+    const ns = 'http://www.w3.org/2000/svg';
+    // edges first (so nodes draw on top)
+    edges.forEach(e=>{
+      const failed = failedEdges.has(e.id);
+      const a = pos[e.a], b = pos[e.b];
+      const line = document.createElementNS(ns,'line');
+      line.setAttribute('x1', a.x); line.setAttribute('y1', a.y);
+      line.setAttribute('x2', b.x); line.setAttribute('y2', b.y);
+      line.setAttribute('class','edge-line');
+      const nodeDown = failedNodes.has(e.a) || failedNodes.has(e.b);
+      let stroke = '#2dd4bf', width='2.5', dash='0';
+      if(failed || nodeDown){ stroke = '#fb7185'; width='2.5'; dash='6,4'; }
+      else if(ringDown){ stroke='#f5a623'; width='2'; dash='3,5'; }
+      line.setAttribute('stroke', stroke);
+      line.setAttribute('stroke-width', width);
+      line.setAttribute('stroke-dasharray', dash);
+      line.style.opacity = (failed||nodeDown) ? '0.55' : '1';
+      line.addEventListener('click', ()=>{
+        if(failedEdges.has(e.id)) failedEdges.delete(e.id); else failedEdges.add(e.id);
+        renderTopoSvg(); renderTopoMetrics();
+      });
+      svg.appendChild(line);
+    });
+    // bus backbone baseline label
+    if(topo==='bus'){
+      const label = document.createElementNS(ns,'text');
+      label.setAttribute('x',320); label.setAttribute('y',335);
+      label.setAttribute('text-anchor','middle'); label.setAttribute('class','status-line');
+      label.textContent = 'Klik segmen kabel di atas untuk mensimulasikan kabel backbone putus';
+      svg.appendChild(label);
+    }
+    // nodes
+    nodesAll.forEach(n=>{
+      const p = pos[n];
+      const isHub = n==='HUB';
+      const failed = failedNodes.has(n);
+      const g = document.createElementNS(ns,'g');
+      const circle = document.createElementNS(ns,'circle');
+      circle.setAttribute('cx', p.x); circle.setAttribute('cy', p.y);
+      circle.setAttribute('r', isHub ? 28 : 24);
+      circle.setAttribute('class','node-circle');
+      let fill = isHub ? '#16223a' : '#111a2e';
+      let stroke = failed ? '#fb7185' : (isHub ? '#f5a623' : '#2dd4bf');
+      circle.setAttribute('fill', fill);
+      circle.setAttribute('stroke', stroke);
+      circle.setAttribute('stroke-width', failed ? 3 : 2.5);
+      if(failed){ circle.setAttribute('fill', 'rgba(251,113,133,.12)'); }
+      circle.addEventListener('click', ()=>{
+        if(failedNodes.has(n)) failedNodes.delete(n); else failedNodes.add(n);
+        renderTopoSvg(); renderTopoMetrics();
+      });
+      g.appendChild(circle);
+      const text = document.createElementNS(ns,'text');
+      text.setAttribute('x', p.x); text.setAttribute('y', p.y+5);
+      text.setAttribute('text-anchor','middle'); text.setAttribute('class','node-label');
+      text.textContent = isHub ? 'HUB' : n;
+      g.appendChild(text);
+
+      const sub = document.createElementNS(ns,'text');
+      sub.setAttribute('x', p.x); sub.setAttribute('y', p.y + (isHub?46:40));
+      sub.setAttribute('text-anchor','middle'); sub.setAttribute('class','status-line');
+      if(!isHub){
+        const idx = compIndexOf(n);
+        sub.textContent = failed ? 'MATI' : (ringDown ? 'terisolasi' : (comps.length>1 ? 'grup '+(idx+1) : 'aktif'));
+        sub.setAttribute('fill', failed ? '#fb7185' : (ringDown ? '#f5a623' : (comps.length>1 ? '#f5a623' : '#2dd4bf')));
+      }
+      g.appendChild(sub);
+      svg.appendChild(g);
+    });
+  }
+
+  function renderTopoMetrics(){
+    const info = TOPO_INFO[currentTopo];
+    const metricsWrap = document.getElementById('topoMetrics');
+    metricsWrap.innerHTML = `
+      <div class="metric-card"><div class="k">Jumlah kabel</div><div class="v">${info.kabel}</div></div>
+      <div class="metric-card"><div class="k">Titik kegagalan tunggal</div><div class="v ${info.spofLevel}">${info.spof}</div></div>
+      <div class="metric-card"><div class="k">Redundansi jalur</div><div class="v">${info.redundansi}</div></div>
+      <div class="metric-card"><div class="k">Skalabilitas</div><div class="v">${info.skalabilitas}</div></div>
+    `;
+    document.getElementById('topoExplain').innerHTML = `<b>Karakteristik topologi ${currentTopo}:</b> ${info.desc}`;
+
+    const comps = reachability(currentTopo);
+    const ringDown = (currentTopo==='ring' && (failedNodes.size>0 || failedEdges.size>0));
+    const banner = document.getElementById('topoStatus');
+    banner.classList.remove('down','warn');
+    if(failedNodes.size===0 && failedEdges.size===0){
+      banner.innerHTML = `<span class="ic">●</span> <span>Semua perangkat aktif dan saling terhubung. Coba klik salah satu node atau kabel untuk mensimulasikan kegagalan.</span>`;
+    } else if(ringDown){
+      banner.classList.add('down');
+      banner.innerHTML = `<span class="ic">✕</span> <span><b>Jaringan berhenti berfungsi.</b> Pada topologi ring, satu titik putus (kabel atau perangkat) menghentikan aliran data yang harus menyelesaikan satu putaran penuh — meskipun secara fisik sebagian jalur kabel masih tersambung, komunikasi antar perangkat gagal secara fungsional.</span>`;
+    } else if(comps.length>1){
+      banner.classList.add('warn');
+      const groups = comps.map(c=>c.filter(x=>x!=='HUB').join(', ')).filter(Boolean);
+      banner.innerHTML = `<span class="ic">△</span> <span><b>Jaringan terpecah menjadi ${comps.length} kelompok terisolasi:</b> ${groups.map(g=>'{'+g+'}').join(' dan ')}. Perangkat dalam kelompok berbeda tidak bisa saling berkomunikasi.</span>`;
+    } else {
+      banner.innerHTML = `<span class="ic">●</span> <span>Meski ada kerusakan, seluruh perangkat yang tersisa masih dapat saling terhubung (lihat status per node).</span>`;
+    }
+  }
+
+  document.getElementById('topoReset').addEventListener('click', ()=>{
+    failedNodes = new Set(); failedEdges = new Set();
+    renderTopoSvg(); renderTopoMetrics();
+  });
+
+  renderTopoControls(); renderTopoSvg(); renderTopoMetrics();
+
+  /* =========================================================
+     MODULE 02 — MEDIA TRANSMISI
+  ========================================================= */
+  const MEDIA = [
+    {id:'utp', nama:'Kabel UTP/STP (Twisted Pair)', kecepatan:3, jarak:1, biaya:1, tahan:2, kategori:['LAN'], plus:'Murah, mudah dipasang & diperbaiki', minus:'Jarak terbatas (~100m), rentan interferensi elektromagnetik'},
+    {id:'fiber', nama:'Fiber Optik', kecepatan:5, jarak:4, biaya:4, tahan:5, kategori:['LAN','MAN','WAN'], plus:'Kecepatan sangat tinggi, kebal interferensi elektromagnetik, jarak jauh', minus:'Biaya perangkat & instalasi lebih mahal, lebih rapuh secara fisik'},
+    {id:'wifi', nama:'Wi-Fi (Nirkabel)', kecepatan:3, jarak:1, biaya:1, tahan:1, kategori:['LAN'], plus:'Tanpa kabel, fleksibel & mudah diakses banyak perangkat', minus:'Rentan interferensi, kecepatan efektif turun jika banyak pengguna'},
+    {id:'coax', nama:'Kabel Coaxial', kecepatan:2, jarak:2, biaya:2, tahan:3, kategori:['LAN','MAN'], plus:'Lebih tahan interferensi dibanding UTP, jarak lebih jauh', minus:'Lebih tebal & kurang fleksibel dipasang, mulai jarang dipakai baru'},
+    {id:'wimax', nama:'WiMAX (Nirkabel MAN)', kecepatan:2, jarak:3, biaya:3, tahan:2, kategori:['MAN'], plus:'Menjangkau area luas tanpa gali kabel', minus:'Butuh infrastruktur menara, dipengaruhi cuaca & halangan fisik'},
+    {id:'satelit', nama:'Satelit', kecepatan:2, jarak:5, biaya:5, tahan:2, kategori:['WAN'], plus:'Bisa menjangkau lokasi terpencil tanpa infrastruktur darat', minus:'Biaya sangat tinggi, latensi (delay) besar, terpengaruh cuaca'},
+    {id:'microwave', nama:'Microwave (Point-to-Point)', kecepatan:4, jarak:3, biaya:3, tahan:2, kategori:['MAN','WAN'], plus:'Cepat dipasang tanpa kabel fisik antar titik', minus:'Butuh garis pandang langsung (line of sight), terganggu cuaca buruk'},
+    {id:'submarine', nama:'Fiber Optik Bawah Laut', kecepatan:5, jarak:5, biaya:5, tahan:5, kategori:['WAN'], plus:'Menghubungkan benua dengan kapasitas & kecepatan sangat besar', minus:'Biaya instalasi sangat mahal, perbaikan sulit jika rusak'},
+  ];
+
+  const SCENARIOS = [
+    {
+      id:'lan', kategori:'LAN', title:'Laboratorium Komputer Sekolah',
+      desc:'30 komputer dalam satu ruangan perlu saling terhubung untuk instalasi software & transfer file besar. Jarak antar perangkat kurang dari 50 meter. Anggaran sekolah terbatas.',
+      req:{jarak:1, kecepatan:3, budgetMax:2, interferensiRisk:false}
+    },
+    {
+      id:'man', kategori:'MAN', title:'Jaringan Antar Gedung Kampus',
+      desc:'4 gedung kampus dalam radius 2 km perlu terhubung dengan kecepatan tinggi dan stabil. Di sekitar area banyak peralatan listrik industri yang berisiko menimbulkan interferensi elektromagnetik.',
+      req:{jarak:3, kecepatan:4, budgetMax:4, interferensiRisk:true}
+    },
+    {
+      id:'wan', kategori:'WAN', title:'Kantor Cabang di Pulau Terpencil',
+      desc:'Kantor pusat di Jakarta perlu terhubung dengan kantor cabang di sebuah pulau terpencil yang belum memiliki infrastruktur kabel darat maupun laut.',
+      req:{jarak:5, kecepatan:2, budgetMax:5, interferensiRisk:false}
+    },
+  ];
+
+  function evaluateMedia(m, req){
+    let score = 0; const notes = [];
+    if(m.jarak >= req.jarak) score++; else notes.push('Jangkauan maksimum media ini kemungkinan tidak cukup untuk jarak yang dibutuhkan skenario ini.');
+    if(m.kecepatan >= req.kecepatan) score++; else notes.push('Kecepatan tipikal media ini tergolong rendah untuk kebutuhan skenario ini.');
+    if(m.biaya <= req.budgetMax) score++; else notes.push('Biaya media ini cenderung lebih tinggi dibanding budget yang tersedia pada skenario ini.');
+    if(req.interferensiRisk){
+      if(m.tahan>=4){ score++; notes.push('Media ini tahan terhadap interferensi elektromagnetik — cocok untuk lingkungan berisiko tinggi seperti ini.'); }
+      else { notes.push('Media ini cukup rentan terhadap interferensi elektromagnetik, sedangkan skenario ini memiliki risiko interferensi.'); }
+    } else { score++; }
+    return {score, notes};
+  }
+
+  function tierOf(score){
+    if(score>=4) return {level:4, label:'Sangat Cocok'};
+    if(score===3) return {level:3, label:'Cukup Cocok'};
+    if(score===2) return {level:2, label:'Kurang Cocok'};
+    return {level:1, label:'Tidak Direkomendasikan'};
+  }
+
+  function renderScenarios(){
+    const wrap = document.getElementById('scenarioList');
+    wrap.innerHTML = '';
+    SCENARIOS.forEach(sc=>{
+      const card = document.createElement('div');
+      card.className = 'scenario-card';
+      card.innerHTML = `
+        <span class="tag-pill">${sc.kategori}</span>
+        <h3>${sc.title}</h3>
+        <div class="req">${sc.desc}</div>
+        <label class="field-label">Pilih media transmisi untuk diuji</label>
+        <select data-scenario="${sc.id}">
+          <option value="">— pilih media —</option>
+          ${MEDIA.map(m=>`<option value="${m.id}">${m.nama}</option>`).join('')}
+        </select>
+        <div class="verdict" style="display:none;"></div>
+      `;
+      const select = card.querySelector('select');
+      const verdict = card.querySelector('.verdict');
+      select.addEventListener('change', ()=>{
+        if(!select.value){ verdict.style.display='none'; return; }
+        const media = MEDIA.find(m=>m.id===select.value);
+        const {score, notes} = evaluateMedia(media, sc.req);
+        const tier = tierOf(score);
+        verdict.style.display='block';
+        verdict.className = 'verdict tier-'+tier.level;
+        verdict.innerHTML = `
+          <span class="tier-label">${tier.label} (${score}/4 kriteria terpenuhi)</span>
+          <div><b>${media.nama}</b> — kelebihan: ${media.plus}. Keterbatasan: ${media.minus}.</div>
+          ${notes.length? '<ul>'+notes.map(n=>'<li>'+n+'</li>').join('')+'</ul>' : ''}
+        `;
+      });
+      wrap.appendChild(card);
+    });
+  }
+  renderScenarios();
+
+  function barCell(val, max){
+    const pct = Math.round((val/max)*100);
+    return `<div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-faint);">${val}/${max}</span></div>`;
+  }
+
+  function renderSpecTable(){
+    const table = document.getElementById('specTable');
+    table.innerHTML = `
+      <tr>
+        <th>Media</th><th>Kecepatan</th><th>Jarak jangkau</th><th>Biaya relatif</th><th>Tahan interferensi</th><th>Cocok untuk</th>
+      </tr>
+      ${MEDIA.map(m=>`
+        <tr>
+          <td><b>${m.nama}</b></td>
+          <td>${barCell(m.kecepatan,5)}</td>
+          <td>${barCell(m.jarak,5)}</td>
+          <td>${barCell(m.biaya,5)}</td>
+          <td>${barCell(m.tahan,5)}</td>
+          <td>${m.kategori.map(k=>'<span class="tag-pill">'+k+'</span>').join('')}</td>
+        </tr>
+      `).join('')}
+    `;
+  }
+  renderSpecTable();
+
+  /* =========================================================
+     MODULE 03 — OSI MODEL
+  ========================================================= */
+  const OSI_LAYERS = [
+    {num:7, name:'Aplikasi', pdu:'Data', fungsi:'Menyediakan antarmuka langsung antara pengguna dan layanan jaringan.', protokol:'HTTP/HTTPS, FTP, SMTP, DNS', perangkat:'Aplikasi pengguna: browser, email client'},
+    {num:6, name:'Presentasi', pdu:'Data', fungsi:'Menerjemahkan format data, melakukan kompresi dan enkripsi/dekripsi.', protokol:'SSL/TLS, JPEG, ASCII/Unicode', perangkat:'Gateway penerjemah format (jarang berupa perangkat fisik terpisah)'},
+    {num:5, name:'Sesi', pdu:'Data', fungsi:'Membuka, mengelola, dan mengakhiri sesi komunikasi antar aplikasi.', protokol:'NetBIOS, RPC, PPTP', perangkat:'Session/gateway controller'},
+    {num:4, name:'Transport', pdu:'Segmen', fungsi:'Memastikan pengiriman data end-to-end yang andal, kontrol aliran, dan deteksi/retransmisi error.', protokol:'TCP, UDP', perangkat:'Firewall (stateful)'},
+    {num:3, name:'Network (Jaringan)', pdu:'Paket', fungsi:'Menentukan pengalamatan logis (IP) dan memilih jalur terbaik (routing) antar jaringan.', protokol:'IP, ICMP, OSPF', perangkat:'Router'},
+    {num:2, name:'Data Link', pdu:'Frame', fungsi:'Mengatur pengalamatan fisik (MAC) dan deteksi/koreksi error pada tingkat frame.', protokol:'Ethernet, PPP, ARP', perangkat:'Switch, Bridge, NIC'},
+    {num:1, name:'Fisik', pdu:'Bit', fungsi:'Mentransmisikan bit mentah (0 dan 1) melalui media fisik berupa sinyal listrik, cahaya, atau radio.', protokol:'Standar Ethernet fisik, USB, radio Bluetooth', perangkat:'Hub, kabel, konektor, access point'},
+  ];
+
+  function renderOsiStack(){
+    const wrap = document.getElementById('osiStack');
+    wrap.innerHTML = '';
+    OSI_LAYERS.forEach(l=>{
+      const div = document.createElement('div');
+      div.className = 'osi-layer';
+      div.innerHTML = `
+        <div class="osi-head">
+          <span class="osi-num">${l.num}</span>
+          <span class="osi-name">${l.name}</span>
+          <span class="osi-pdu">PDU: ${l.pdu}</span>
+        </div>
+        <div class="osi-body">
+          <div class="row"><b>Fungsi:</b> ${l.fungsi}</div>
+          <div class="row"><b>Contoh protokol:</b> ${l.protokol}</div>
+          <div class="row"><b>Contoh perangkat/software terkait:</b> ${l.perangkat}</div>
+        </div>
+      `;
+      div.addEventListener('click', ()=> div.classList.toggle('open'));
+      wrap.appendChild(div);
+    });
+  }
+  renderOsiStack();
+
+  // --- journey / packet encapsulation animation ---
+  // steps: 0=idle, 1..7 = encapsulation at sender (layer 7->1), 8 = transmit across media,
+  // 9..15 = decapsulation at receiver (layer 1->7)
+  const journeySteps = [];
+  journeySteps.push({label:'Mulai', narration:'Pengguna di Komputer A menulis pesan "Halo!" dan menekan kirim. Data akan mengalir turun melalui 7 lapisan OSI sebelum meninggalkan komputer.', sendActive:null, recvActive:null});
+  for(let i=7;i>=1;i--){
+    const l = OSI_LAYERS.find(x=>x.num===i);
+    journeySteps.push({
+      label:'Enkapsulasi L'+i,
+      narration:`<b>Lapisan ${i} — ${l.name} (Pengirim):</b> ${l.fungsi} Data dibungkus menjadi ${l.pdu.toLowerCase()} dengan tambahan header lapisan ini.`,
+      sendActive:i, recvActive:null
+    });
+  }
+  journeySteps.push({label:'Transmisi', narration:'<b>Data melintasi media transmisi</b> (kabel, fiber, atau nirkabel) sebagai aliran bit menuju Komputer B.', sendActive:0, recvActive:0});
+  for(let i=1;i<=7;i++){
+    const l = OSI_LAYERS.find(x=>x.num===i);
+    journeySteps.push({
+      label:'Dekapsulasi L'+i,
+      narration:`<b>Lapisan ${i} — ${l.name} (Penerima):</b> Header lapisan ini dibaca lalu dilepas, data diteruskan ke lapisan berikutnya di atasnya.`,
+      sendActive:null, recvActive:i
+    });
+  }
+  journeySteps.push({label:'Selesai', narration:'Pesan "Halo!" berhasil sampai secara utuh di Komputer B, ditampilkan oleh aplikasi penerima di Lapisan Aplikasi.', sendActive:null, recvActive:null});
+
+  let journeyIdx = 0;
+
+  function renderJStacks(){
+    const sendWrap = document.getElementById('jstackSend');
+    const recvWrap = document.getElementById('jstackRecv');
+    sendWrap.innerHTML=''; recvWrap.innerHTML='';
+    OSI_LAYERS.forEach(l=>{
+      const s = document.createElement('div');
+      s.className = 'jlayer'; s.id = 'jsend-'+l.num;
+      s.textContent = 'L'+l.num+' '+l.name;
+      sendWrap.appendChild(s);
+      const r = document.createElement('div');
+      r.className = 'jlayer'; r.id = 'jrecv-'+l.num;
+      r.textContent = 'L'+l.num+' '+l.name;
+      recvWrap.appendChild(r);
+    });
+  }
+
+  function renderJourneyStep(){
+    const step = journeySteps[journeyIdx];
+    for(let i=1;i<=7;i++){
+      const se = document.getElementById('jsend-'+i);
+      const re = document.getElementById('jrecv-'+i);
+      se.classList.remove('active','done'); re.classList.remove('active','done');
+      if(step.sendActive===i) se.classList.add('active');
+      else if(step.sendActive!==null && i>step.sendActive) se.classList.add('done');
+      if(step.recvActive===i) re.classList.add('active');
+      else if(step.recvActive!==null && i<step.recvActive) re.classList.add('done');
+    }
+    document.getElementById('journeyNarration').innerHTML = step.narration;
+    document.getElementById('journeyCounter').textContent = 'Langkah '+(journeyIdx+1)+' / '+journeySteps.length+' — '+step.label;
+    document.getElementById('journeyPrev').disabled = journeyIdx===0;
+    document.getElementById('journeyNext').disabled = journeyIdx===journeySteps.length-1;
+  }
+
+  document.getElementById('journeyNext').addEventListener('click', ()=>{ if(journeyIdx<journeySteps.length-1){journeyIdx++; renderJourneyStep();} });
+  document.getElementById('journeyPrev').addEventListener('click', ()=>{ if(journeyIdx>0){journeyIdx--; renderJourneyStep();} });
+  document.getElementById('journeyReset').addEventListener('click', ()=>{ journeyIdx=0; renderJourneyStep(); });
+
+  renderJStacks(); renderJourneyStep();
+
+  // --- troubleshooting quiz ---
+  const QUIZ = [
+    {q:'Kabel UTP pada salah satu komputer putus, dan lampu indikator (LED) pada kartu jaringan (NIC) komputer tersebut mati total.', answer:1},
+    {q:'Dua komputer di jaringan yang sama memiliki alamat MAC yang bentrok, sehingga switch salah meneruskan data ke tujuan.', answer:2},
+    {q:'Komputer tidak dapat terhubung ke perangkat di jaringan lain karena alamat IP dan subnet mask salah dikonfigurasi.', answer:3},
+    {q:'Saat mengunduh file besar, koneksi sempat terputus dan sistem secara otomatis mengirim ulang bagian data yang hilang.', answer:4},
+    {q:'Aplikasi video conference tiba-tiba logout dan harus login ulang dari awal setelah koneksi Wi-Fi terputus sesaat.', answer:5},
+    {q:'Situs web menampilkan peringatan "sertifikat tidak valid" karena data terenkripsi tidak dapat diterjemahkan dengan benar oleh browser.', answer:6},
+    {q:'Aplikasi email di laptop tidak bisa dibuka sama sekali karena software tersebut mengalami crash.', answer:7},
+  ];
+  let quizScore = 0;
+  let quizAnswered = new Array(QUIZ.length).fill(false);
+
+  function renderQuiz(){
+    const wrap = document.getElementById('quizList');
+    wrap.innerHTML = '';
+    QUIZ.forEach((item, qi)=>{
+      const card = document.createElement('div');
+      card.className = 'quiz-card';
+      const opts = OSI_LAYERS.slice().sort((a,b)=>a.num-b.num);
+      card.innerHTML = `
+        <div class="quiz-q"><b>Gejala ${qi+1}:</b> ${item.q}</div>
+        <div class="quiz-options">
+          ${opts.map(o=>`<button class="quiz-opt" data-layer="${o.num}">L${o.num} — ${o.name}</button>`).join('')}
+        </div>
+        <div class="quiz-feedback"></div>
+      `;
+      const buttons = card.querySelectorAll('.quiz-opt');
+      const feedback = card.querySelector('.quiz-feedback');
+      buttons.forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          if(quizAnswered[qi]) return;
+          quizAnswered[qi] = true;
+          const chosen = parseInt(btn.dataset.layer, 10);
+          const correct = item.answer;
+          buttons.forEach(b=>b.disabled = true);
+          if(chosen===correct){
+            btn.classList.add('correct');
+            quizScore++;
+            feedback.textContent = 'Tepat! Gejala ini berkaitan dengan Lapisan '+correct+' ('+OSI_LAYERS.find(l=>l.num===correct).name+').';
+          } else {
+            btn.classList.add('wrong');
+            const correctBtn = [...buttons].find(b=>parseInt(b.dataset.layer,10)===correct);
+            correctBtn.classList.add('correct');
+            feedback.textContent = 'Belum tepat. Jawaban yang lebih sesuai: Lapisan '+correct+' ('+OSI_LAYERS.find(l=>l.num===correct).name+').';
+          }
+          feedback.classList.add('show');
+          updateQuizScore();
+        });
+      });
+      wrap.appendChild(card);
+    });
+  }
+  function updateQuizScore(){
+    document.getElementById('quizScore').textContent = 'Skor: '+quizScore+'/'+QUIZ.length;
+  }
+  document.getElementById('quizReset').addEventListener('click', ()=>{
+    quizScore = 0; quizAnswered = new Array(QUIZ.length).fill(false);
+    renderQuiz(); updateQuizScore();
+  });
+  renderQuiz(); updateQuizScore();
+
+  /* =========================================================
+     MODULE 04 — CASE STUDIES
+  ========================================================= */
+  const CASES = [
+    {
+      id:1, title:'Warnet dengan Budget Terbatas',
+      desc:'Sebuah warnet baru memiliki 20 unit komputer dalam satu ruangan. Pemiliknya memiliki anggaran terbatas dan tidak memerlukan keandalan jaringan yang sangat tinggi — jika satu dua komputer terputus sesaat, itu masih bisa ditoleransi.',
+      questions:[
+        'Uji topologi Bus dan Star di Modul 01 — bandingkan jumlah kabel dan dampak kegagalan pada masing-masing.',
+        'Media transmisi apa yang paling sesuai untuk jaringan LAN sekecil ini? Uji di Modul 02.',
+        'Tuliskan topologi pilihanmu beserta alasannya di LKS Bagian B, Situasi 1.'
+      ]
+    },
+    {
+      id:2, title:'Kantor 3 Lantai yang Terus Berkembang',
+      desc:'Sebuah kantor cabang menempati 3 lantai dalam satu gedung. Perusahaan berencana terus menambah komputer baru setiap bulan, dan menginginkan agar jika satu komputer bermasalah, komputer lain tidak ikut terganggu.',
+      questions:[
+        'Topologi mana yang paling mudah untuk menambah perangkat baru tanpa mengganggu yang sudah ada? Uji di Modul 01.',
+        'Apa risiko utama dari topologi tersebut, dan bagaimana cara memitigasinya (mis. perangkat pusat berkualitas baik, cadangan daya)?',
+        'Tuliskan analisismu di LKS Bagian B, Situasi 2.'
+      ]
+    },
+    {
+      id:3, title:'Pusat Data Rumah Sakit',
+      desc:'Sebuah rumah sakit menyimpan rekam medis pasien dalam pusat data (data center) miliknya. Sistem ini tidak boleh mengalami downtime sama sekali karena menyangkut keselamatan pasien, meskipun harus mengeluarkan biaya lebih besar.',
+      questions:[
+        'Topologi mana yang menawarkan keandalan dan redundansi tertinggi? Uji dengan mematikan beberapa node sekaligus di Modul 01.',
+        'Mengapa biaya tinggi bisa dianggap wajar dalam kasus ini dibanding kasus warnet pada Kasus 1?',
+        'Tuliskan analisismu di LKS Bagian B, Situasi 3.'
+      ]
+    },
+    {
+      id:4, title:'Tantangan Akhir: Investigasi Gangguan Jaringan Sekolah',
+      desc:'Jaringan sekolah menggunakan topologi star dan terhubung ke server pusat sekolah melalui kabel fiber optik. Suatu pagi, beberapa komputer di Lab Komputer tidak dapat mengakses internet — namun lampu indikator kabel LAN tetap menyala, dan komputer-komputer itu masih bisa saling mengirim file satu sama lain di dalam lab.',
+      questions:[
+        'Berdasarkan gejala di atas, apakah masalah kemungkinan besar terjadi pada topologi, media transmisi, atau salah satu lapisan OSI? Gunakan Modul 03 untuk membantu menelusuri lapisan yang paling mungkin bermasalah.',
+        'Jika komputer masih bisa saling terhubung dalam lab tapi tidak ke server pusat, lapisan OSI mana yang paling mungkin menjadi titik masalah, dan mengapa?',
+        'Tuliskan hasil investigasimu secara runtut (gejala → dugaan lapisan → alasan) di LKS Bagian C.'
+      ]
+    },
+  ];
+
+  function renderCases(){
+    const wrap = document.getElementById('caseList');
+    wrap.innerHTML = '';
+    CASES.forEach(c=>{
+      const card = document.createElement('div');
+      card.className = 'case-card';
+      card.innerHTML = `
+        <div class="case-head">
+          <div>
+            <div class="case-num">Studi Kasus ${c.id}</div>
+            <h3>${c.title}</h3>
+          </div>
+        </div>
+        <div class="case-desc">${c.desc}</div>
+        <ul class="case-questions">${c.questions.map(q=>'<li>'+q+'</li>').join('')}</ul>
+        <div class="case-tools">
+          <button class="btn ghost" data-tool="topologi">↗ Buka Simulator Topologi</button>
+          <button class="btn ghost" data-tool="media">↗ Buka Lab Media Transmisi</button>
+          <button class="btn ghost" data-tool="osi">↗ Buka Model OSI</button>
+        </div>
+        <label class="case-check">
+          <input type="checkbox" data-case="${c.id}"> Sudah dianalisis & dicatat di LKS
+        </label>
+      `;
+      card.querySelectorAll('[data-tool]').forEach(btn=>{
+        btn.addEventListener('click', ()=> switchTab(btn.dataset.tool));
+      });
+      const checkbox = card.querySelector('input[type=checkbox]');
+      const checkLabel = card.querySelector('.case-check');
+      checkbox.addEventListener('change', ()=>{
+        checkLabel.classList.toggle('checked', checkbox.checked);
+        updateProgress();
+      });
+      wrap.appendChild(card);
+    });
+  }
+  function updateProgress(){
+    const checked = document.querySelectorAll('#caseList input[type=checkbox]:checked').length;
+    document.getElementById('progressLabel').textContent = checked+'/'+CASES.length+' kasus ditandai selesai dianalisis';
+    document.getElementById('progressFill').style.width = (checked/CASES.length*100)+'%';
+  }
+  renderCases(); updateProgress();
+
+})();
+</script>
+</body>
+</html>
